@@ -1,18 +1,18 @@
-/**
- * results.js â€” Results page logic for the Adaptive ROI Compressor.
+﻿/**
+ * results.js — Results page logic for the Adaptive ROI Compressor.
  *
  * Session-Isolated Multi-Image View:
  *  - Loads results from batch_queue[session_id]
  *  - Right sidebar shows all images in session
  *  - Polls IDB for new results if batch is still running
- *  - Click sidebar item â†’ load into comparison view
+ *  - Click sidebar item → load into comparison view
  *  - ROI toggle, zoom, download per-selected image
  *  - Edit Mask button passes selected image data to edit-mask.html
  */
 
 const API_BASE = '';
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Session ID â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Session ID ──────────────────────────────────────────
 function getSessionId() {
     let sid = sessionStorage.getItem('roi_session_id');
     if (!sid) {
@@ -23,7 +23,7 @@ function getSessionId() {
 }
 const SESSION_ID = getSessionId();
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ IndexedDB â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── IndexedDB ───────────────────────────────────────────
 const IDB_NAME = 'ROICompressorDB';
 const IDB_VERSION = 3;
 
@@ -61,7 +61,7 @@ async function idbPut(storeName, key, val) {
     });
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ DOM Refs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── DOM Refs ────────────────────────────────────────────
 const beforeImg = document.getElementById('beforeImg');
 const afterImg = document.getElementById('afterImg');
 const modifiedImg = document.getElementById('modifiedImg');
@@ -94,7 +94,7 @@ const resultList = document.getElementById('resultList');
 const downloadBtn = document.getElementById('downloadBtn');
 const editMaskBtn = document.getElementById('editMaskBtn');
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── State ──────────────────────────────────────────────
 let allResults = [];     // Array of { request_id, filename, status, result_data }
 let selectedIndex = 0;
 let currentZoom = 1;
@@ -102,7 +102,7 @@ let showROIBoxes = true;
 let batchStillRunning = false;
 let pollInterval = null;
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Initialize â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Initialize ─────────────────────────────────────────
 (async function init() {
     const batch = await idbGet('batch_queue', SESSION_ID);
 
@@ -173,7 +173,7 @@ async function pollForUpdates() {
     }
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Sidebar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Sidebar ────────────────────────────────────────────
 function renderSidebar() {
     const completed = allResults.filter(r => r.status === 'completed');
     imageCount.textContent = completed.length;
@@ -291,7 +291,7 @@ async function deleteResult(idx) {
     if (firstCompleted >= 0) selectImage(firstCompleted);
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Load Image into Comparison View â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Load Image into Comparison View ────────────────────
 function selectImage(idx) {
     selectedIndex = idx;
     const entry = allResults[idx];
@@ -355,7 +355,7 @@ function selectImage(idx) {
     imageCount.textContent = idx + 1;
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Format Bytes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Format Bytes ──────────────────────────────────────
 function formatBytes(bytes) {
     if (bytes === 0) return '0 B';
     const units = ['B', 'KB', 'MB', 'GB'];
@@ -363,19 +363,19 @@ function formatBytes(bytes) {
     return (bytes / Math.pow(1024, i)).toFixed(2) + ' ' + units[i];
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ ROI Toggle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── ROI Toggle ─────────────────────────────────────────
 roiToggle.addEventListener('change', () => {
     showROIBoxes = roiToggle.checked;
     selectImage(selectedIndex);  // Refresh with boxes on/off
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Zoom Controls â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Zoom Controls ──────────────────────────────────────
 zoomIn.addEventListener('click', () => {
     currentZoom = Math.min(currentZoom + 0.25, 5);
     applyZoom();
 });
 zoomOut.addEventListener('click', () => {
-    // Minimum zoom is 1.0 (fit to view) â€” never zoom out smaller
+    // Minimum zoom is 1.0 (fit to view) — never zoom out smaller
     currentZoom = Math.max(currentZoom - 0.25, 1);
     applyZoom();
 });
@@ -405,7 +405,7 @@ function applyZoom() {
     updateSliderClip();
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Comparison Slider â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Comparison Slider ──────────────────────────────────
 // The slider-handle is a direct child of compContainer (outside the
 // scroll/zoom area), so drag coordinates are relative to compContainer.
 // updateSliderClip() maps the handle position + scroll offset into the
@@ -425,8 +425,8 @@ function updateSliderClip() {
     const handlePct = parseFloat(sliderHandle.style.left) || 50;
 
     // Convert: handle visual x (pixels from container-left)
-    //          â†’ position inside comparisonInner (pixels from inner-left)
-    //          â†’ fraction of inner width
+    //          → position inside comparisonInner (pixels from inner-left)
+    //          → fraction of inner width
     const handlePx  = (handlePct / 100) * containerW;
     const clipPx    = handlePx + scrollLeft;
     const clipPct   = Math.max(0, Math.min(100, (clipPx / innerW) * 100));
@@ -468,7 +468,7 @@ function stopDrag() {
     document.removeEventListener('touchend', stopDrag);
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Download Button â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Download Button ────────────────────────────────────
 function downloadImage(idx) {
     const entry = allResults[idx];
     if (!entry || !entry.result_data?.images?.compressed_base64) return;

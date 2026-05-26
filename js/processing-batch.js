@@ -1,9 +1,9 @@
-/**
- * processing-batch.js â€” Batch processing page logic.
+﻿/**
+ * processing-batch.js — Batch processing page logic.
  *
  * Flow:
  *  1. Load batch_queue from IndexedDB
- *  2. Process images sequentially: send image â†’ SSE complete â†’ store result â†’ next
+ *  2. Process images sequentially: send image → SSE complete → store result → next
  *  3. Show overall batch progress + current image progress
  *  4. "Skip to Results" navigates away; batch state persists in IDB
  *  5. "Abort Batch" sends abort for current request_id, clears remaining queue
@@ -11,7 +11,7 @@
 
 const API_BASE = '';
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Session ID â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Session ID ──────────────────────────────────────────
 function getSessionId() {
     let sid = sessionStorage.getItem('roi_session_id');
     if (!sid) {
@@ -22,7 +22,7 @@ function getSessionId() {
 }
 const SESSION_ID = getSessionId();
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ IndexedDB â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── IndexedDB ───────────────────────────────────────────
 const IDB_NAME = 'ROICompressorDB';
 const IDB_VERSION = 3;
 
@@ -60,7 +60,7 @@ async function idbPut(storeName, key, val) {
     });
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ DOM Refs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── DOM Refs ────────────────────────────────────────────
 const processedCountEl = document.getElementById('processedCount');
 const totalCountEl = document.getElementById('totalCount');
 const batchPercentEl = document.getElementById('batchPercent');
@@ -91,12 +91,12 @@ const STAGE_TO_STEP = {
     complete: 'sCompress',
 };
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── State ──────────────────────────────────────────────
 let isAborted = false;
 let isPaused = false;
 let currentRequestId = null;
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Abort Handling â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Abort Handling ─────────────────────────────────────
 abortBatchBtn.addEventListener('click', async () => {
     isPaused = true;
     abortModal.classList.add('show');
@@ -159,7 +159,7 @@ confirmAbortBatch.addEventListener('click', async () => {
 
 
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ UI Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── UI Helpers ─────────────────────────────────────────
 function updateBatchProgress(processed, total) {
     processedCountEl.textContent = processed;
     totalCountEl.textContent = total;
@@ -202,7 +202,7 @@ function addCompletedItem(filename, reduction) {
     completedList.prepend(item);
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Main Batch Processing Flow â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Main Batch Processing Flow ─────────────────────────
 (async function startBatch() {
     const batch = await idbGet('batch_queue', SESSION_ID);
     if (!batch || !batch.results) {

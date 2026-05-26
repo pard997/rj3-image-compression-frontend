@@ -1,18 +1,18 @@
-/**
- * index.js â€” Front-page logic for the Adaptive ROI Compressor.
+﻿/**
+ * index.js — Front-page logic for the Adaptive ROI Compressor.
  * 
  * Handles:
  *  - Image upload validation & preview (single + multi)
  *  - Fetch /api/v1/settings to grey-out unavailable toggles
  *  - Manual quality control toggle w/ defaults (fg=90, bg=70)
- *  - Start Compression: store file(s) + settings â†’ redirect to processing.html or processing-batch.html
+ *  - Start Compression: store file(s) + settings → redirect to processing.html or processing-batch.html
  *  - IndexedDB batch_queue for multi-image processing
  *  - Session ID management for user isolation
  */
 
 const API_BASE = '';
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Session ID â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Session ID ──────────────────────────────────────────
 function getSessionId() {
     let sid = sessionStorage.getItem('roi_session_id');
     if (!sid) {
@@ -23,7 +23,7 @@ function getSessionId() {
 }
 const SESSION_ID = getSessionId();
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ IndexedDB helpers (to share data across pages) â”€â”€â”€â”€â”€â”€
+// ──────── IndexedDB helpers (to share data across pages) ──────
 const IDB_NAME = 'ROICompressorDB';
 const IDB_VERSION = 3;  // Bumped for batch_queue store
 
@@ -74,7 +74,7 @@ async function idbDelete(storeName, key) {
     });
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ DOM refs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── DOM refs ──────────────────────────────────────────
 const uploadZone = document.getElementById('uploadZone');
 const fileInput = document.getElementById('fileInput');
 const queueList = document.getElementById('queueList');
@@ -92,13 +92,13 @@ const aiwqsToggle = document.getElementById('aiwqsToggle');
 const fatTbpRow = document.getElementById('fatTbpRow');
 const fatTbpToggle = document.getElementById('fatTbpToggle');
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── State ────────────────────────────────────────────────
 let fileQueue = [];  // Array of File objects
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/heic', 'image/heif'];
 const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.heic', '.heif'];
 const MAX_FILE_SIZE_MB = 50;
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Settings fetch â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Settings fetch ──────────────────────────────────────
 async function loadSettings() {
     try {
         const res = await fetch(`${API_BASE}/api/v1/settings`);
@@ -131,7 +131,7 @@ async function loadSettings() {
 }
 loadSettings();
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Upload Zone â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Upload Zone ─────────────────────────────────────────
 uploadZone.addEventListener('click', () => fileInput.click());
 fileInput.setAttribute('multiple', 'true');  // Enable multi-file select
 
@@ -170,7 +170,7 @@ function handleFiles(files) {
     updateUI();
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ UI Updates â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── UI Updates ──────────────────────────────────────────
 function updateUI() {
     queueCount.textContent = `${fileQueue.length} File${fileQueue.length !== 1 ? 's' : ''}`;
 
@@ -227,14 +227,14 @@ window.removeFile = function (index) {
 
 updateUI();
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Manual Quality Toggle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Manual Quality Toggle ──────────────────────────────
 manualToggle.addEventListener('change', () => {
     sliderGroup.style.display = manualToggle.checked ? 'block' : 'none';
 });
 fgSlider.addEventListener('input', () => fgValue.textContent = fgSlider.value + '%');
 bgSlider.addEventListener('input', () => bgValue.textContent = bgSlider.value + '%');
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Start Compression â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Start Compression ──────────────────────────────────
 startBtn.addEventListener('click', async () => {
     if (startBtn.classList.contains('btn-disabled') || fileQueue.length === 0) return;
     startBtn.classList.add('btn-disabled');

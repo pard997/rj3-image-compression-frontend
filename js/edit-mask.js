@@ -1,5 +1,5 @@
-/**
- * edit-mask.js â€” Pixel-perfect masking tool for manual ROI/RONI editing.
+﻿/**
+ * edit-mask.js — Pixel-perfect masking tool for manual ROI/RONI editing.
  *
  * Architecture:
  *   - imageCanvas: displays the original uncompressed image
@@ -16,7 +16,7 @@
 
 const API_BASE = '';
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Session ID â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Session ID ──────────────────────────────────────────
 function getSessionId() {
     let sid = sessionStorage.getItem('roi_session_id');
     if (!sid) {
@@ -27,7 +27,7 @@ function getSessionId() {
 }
 const SESSION_ID = getSessionId();
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ IndexedDB â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── IndexedDB ───────────────────────────────────────────
 const IDB_NAME = 'ROICompressorDB';
 const IDB_VERSION = 3;
 
@@ -65,7 +65,7 @@ async function idbPut(storeName, key, val) {
     });
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ DOM Refs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── DOM Refs ────────────────────────────────────────────
 const imageCanvas = document.getElementById('imageCanvas');
 const maskCanvas = document.getElementById('maskCanvas');
 const drawCanvas = document.getElementById('drawCanvas');
@@ -98,7 +98,7 @@ const canvasZoomOut = document.getElementById('canvasZoomOut');
 const canvasZoomVal = document.getElementById('canvasZoomVal');
 const canvasArea = document.getElementById('canvasArea');
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── State ──────────────────────────────────────────────
 let currentTool = 'paint-in';  // 'paint-in' or 'paint-out'
 let brushSize = 32;
 let maskOpacity = 0.5;
@@ -124,7 +124,7 @@ let needsRender = false;
 // Last draw position for line interpolation
 let lastDrawPos = null;
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Tool Selection â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Tool Selection ─────────────────────────────────────
 paintInBtn.addEventListener('click', () => {
     currentTool = 'paint-in';
     paintInBtn.classList.add('active');
@@ -137,21 +137,21 @@ paintOutBtn.addEventListener('click', () => {
     paintInBtn.classList.remove('active');
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Brush Size â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Brush Size ─────────────────────────────────────────
 brushSizeInput.addEventListener('input', () => {
     brushSize = parseInt(brushSizeInput.value);
     brushSizeVal.textContent = brushSize + ' px';
     updateBrushPreview();
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Mask Opacity â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Mask Opacity ───────────────────────────────────────
 opacityInput.addEventListener('input', () => {
     maskOpacity = parseInt(opacityInput.value) / 100;
     opacityVal.textContent = opacityInput.value + '%';
     scheduleRender();
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Manual Quality Override â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Manual Quality Override ────────────────────────────
 manualQualityToggle.addEventListener('change', () => {
     if (manualQualityToggle.checked) {
         qualityPanel.classList.remove('disabled');
@@ -167,7 +167,7 @@ roniQualitySlider.addEventListener('input', () => {
     roniQualityVal.textContent = roniQualitySlider.value + '%';
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Zoom â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Zoom ───────────────────────────────────────────────
 canvasZoomIn.addEventListener('click', () => {
     canvasZoom = Math.min(canvasZoom + 0.25, 5);
     applyCanvasZoom();
@@ -185,7 +185,7 @@ function applyCanvasZoom() {
     drawCanvas.style.transform = t;
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Brush Preview â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Brush Preview ──────────────────────────────────────
 function updateBrushPreview() {
     // We need the ACTUAL screen width of the canvas to calculate the brush's visual size.
     // drawCanvas.getBoundingClientRect() accounts for both CSS 'width' and 'transform: scale()'.
@@ -211,18 +211,18 @@ canvasArea.addEventListener('mouseleave', () => {
     brushPreview.style.display = 'none';
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Coordinate Mapping â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Coordinate Mapping ─────────────────────────────────
 // getBoundingClientRect() already accounts for CSS scale() transform,
 // so we must NOT divide by canvasZoom separately. Instead, we use the
 // ratio of internal canvas resolution to displayed CSS size.
-// Additionally, map from image coords â†’ mask coords using downscale factor.
+// Additionally, map from image coords → mask coords using downscale factor.
 function getCanvasPos(e) {
     const rect = drawCanvas.getBoundingClientRect();
     const clientX = e.clientX || (e.touches && e.touches[0]?.clientX) || 0;
     const clientY = e.clientY || (e.touches && e.touches[0]?.clientY) || 0;
 
     // rect already reflects CSS transform (scale).
-    // Map from CSS coords â†’ internal canvas pixel coords (mask space).
+    // Map from CSS coords → internal canvas pixel coords (mask space).
     const scaleX = maskWidth / rect.width;
     const scaleY = maskHeight / rect.height;
 
@@ -232,7 +232,7 @@ function getCanvasPos(e) {
     return { x, y };
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Drawing Events â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Drawing Events ─────────────────────────────────────
 drawCanvas.addEventListener('mousedown', startDraw);
 drawCanvas.addEventListener('touchstart', startDraw, { passive: false });
 
@@ -273,7 +273,7 @@ function stopDraw() {
     lastDrawPos = null;
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Paint Functions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Paint Functions ────────────────────────────────────
 function paintAt(cx, cy) {
     if (!maskData) return;
     const value = currentTool === 'paint-in' ? 1 : 0;
@@ -309,7 +309,7 @@ function paintLine(x0, y0, x1, y1) {
     }
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ RAF-batched Render â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── RAF-batched Render ─────────────────────────────────
 function scheduleRender() {
     if (!needsRender) {
         needsRender = true;
@@ -349,7 +349,7 @@ function renderMask() {
     maskCtx.putImageData(imgData, 0, 0);
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Scale canvases to fit in view â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Scale canvases to fit in view ─────────────────────
 function fitCanvasesToView() {
     if (imageWidth === 0 || imageHeight === 0) return;
 
@@ -376,7 +376,7 @@ function fitCanvasesToView() {
 
 window.addEventListener('resize', fitCanvasesToView);
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Initialize from IDB â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Initialize from IDB ────────────────────────────────
 (async function init() {
     originalRequestId = sessionStorage.getItem('edit_mask_request_id');
     if (!originalRequestId) {
@@ -455,7 +455,7 @@ window.addEventListener('resize', fitCanvasesToView);
     img.src = 'data:image/jpeg;base64,' + resultData.images.original_base64;
 })();
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Decode mask_base64 PNG to boolean array â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Decode mask_base64 PNG to boolean array ────────────
 function decodeMaskBase64(base64Str) {
     return new Promise((resolve) => {
         const img = new Image();
@@ -480,7 +480,7 @@ function decodeMaskBase64(base64Str) {
     });
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Populate Detected ROIs (read-only sidebar) â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Populate Detected ROIs (read-only sidebar) ─────────
 function populateDetectedROIs() {
     const detOverview = resultData.detection_overview || {};
     const regions = detOverview.roi_regions || [];
@@ -557,7 +557,7 @@ async function applyDetectionMask() {
     renderMask();
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Quality Defaults â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Quality Defaults ───────────────────────────────────
 async function setQualityDefaults() {
     // Default system values
     let roiDefault = 90;
@@ -585,7 +585,7 @@ async function setQualityDefaults() {
     qualityPanel.classList.add('disabled');
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Apply & Reprocess â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Apply & Reprocess ──────────────────────────────────
 applyBtn.addEventListener('click', async () => {
     applyBtn.textContent = 'Preparingâ€¦';
     applyBtn.disabled = true;
@@ -601,7 +601,7 @@ applyBtn.addEventListener('click', async () => {
         const binImg = binCtx.createImageData(maskWidth, maskHeight);
         const binPx = binImg.data;
         for (let i = 0; i < maskData.length; i++) {
-            const v = maskData[i] === 1 ? 255 : 0; // 1 = ROI â†’ white, else black
+            const v = maskData[i] === 1 ? 255 : 0; // 1 = ROI → white, else black
             const idx = i * 4;
             binPx[idx] = v;
             binPx[idx + 1] = v;

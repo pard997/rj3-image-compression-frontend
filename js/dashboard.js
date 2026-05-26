@@ -1,5 +1,5 @@
-/**
- * dashboard.js â€” Live server dashboard polling & rendering.
+﻿/**
+ * dashboard.js — Live server dashboard polling & rendering.
  *
  * Polls GET /api/v1/dashboard every 2 seconds.
  * Renders: system status, semaphore slot grid, active jobs, and statistics.
@@ -7,7 +7,7 @@
 
 const API_BASE = '';
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ DOM Refs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── DOM Refs ────────────────────────────────────────────
 const sysAlgorithm = document.getElementById('sysAlgorithm');
 const sysImageMagick = document.getElementById('sysImageMagick');
 const slotsActive = document.getElementById('slotsActive');
@@ -20,7 +20,7 @@ const statAvgReduction = document.getElementById('statAvgReduction');
 const jobsContainer = document.getElementById('jobsContainer');
 const lastUpdate = document.getElementById('lastUpdate');
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Polling â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Polling ────────────────────────────────────────────
 async function fetchDashboard() {
     try {
         const res = await fetch(`${API_BASE}/api/v1/dashboard`);
@@ -41,8 +41,8 @@ function renderDashboard(data) {
     const sem = sys.semaphore || {};
 
     // System status
-    sysAlgorithm.textContent = sys.algorithm || 'â€”';
-    sysImageMagick.textContent = sys.imagemagick_version || 'â€”';
+    sysAlgorithm.textContent = sys.algorithm || '—';
+    sysImageMagick.textContent = sys.imagemagick_version || '—';
 
     // Semaphore slots
     const total = sem.total || 0;
@@ -78,9 +78,9 @@ function renderDashboard(data) {
 
         for (const job of jobs) {
             const reqShort = (job.request_id || '').substring(0, 8) + 'â€¦';
-            const filename = job.filename || 'â€”';
+            const filename = job.filename || '—';
             const stage = job.stage || 'unknown';
-            const elapsed = job.elapsed_ms ? (job.elapsed_ms / 1000).toFixed(1) + 's' : 'â€”';
+            const elapsed = job.elapsed_ms ? (job.elapsed_ms / 1000).toFixed(1) + 's' : '—';
 
             html += `<tr>
                 <td class="font-mono text-muted" style="font-size:0.75rem;" title="${job.request_id}">${reqShort}</td>

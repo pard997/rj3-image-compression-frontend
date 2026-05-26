@@ -1,16 +1,16 @@
-/**
- * processing.js â€” Single-image processing page logic.
+﻿/**
+ * processing.js — Single-image processing page logic.
  *
  * Flow:
- *  1. Read the first file from IndexedDB (currentRequestId â†’ file_<id>)
+ *  1. Read the first file from IndexedDB (currentRequestId → file_<id>)
  *  2. Open SSE connection to /api/v1/compress-sse
  *  3. Update progress ring, steps, and live analytics
- *  4. On complete: store result in batch_queue â†’ redirect to results.html
+ *  4. On complete: store result in batch_queue → redirect to results.html
  */
 
 const API_BASE = '';
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Session & Request ID â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Session & Request ID ────────────────────────────────
 function getSessionId() {
     let sid = sessionStorage.getItem('roi_session_id');
     if (!sid) {
@@ -21,7 +21,7 @@ function getSessionId() {
 }
 const SESSION_ID = getSessionId();
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ IndexedDB â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── IndexedDB ───────────────────────────────────────────
 const IDB_NAME = 'ROICompressorDB';
 const IDB_VERSION = 3;
 
@@ -59,7 +59,7 @@ async function idbPut(storeName, key, val) {
     });
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ DOM Refs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── DOM Refs ────────────────────────────────────────────
 const progressCircle = document.getElementById('progressCircle');
 const percentageText = document.getElementById('percentageText');
 const statusText = document.getElementById('statusText');
@@ -72,7 +72,7 @@ const confirmAbort = document.getElementById('confirmAbort');
 
 const CIRCUMFERENCE = 2 * Math.PI * 85;
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Timer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Timer ──────────────────────────────────────────────
 let timerStart = Date.now();
 let timerInterval = setInterval(() => {
     const elapsed = Math.floor((Date.now() - timerStart) / 1000);
@@ -81,7 +81,7 @@ let timerInterval = setInterval(() => {
     timerDisplay.textContent = `${mins}:${secs}`;
 }, 1000);
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Step Tracking â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Step Tracking ──────────────────────────────────────
 const STEPS = ['step1', 'step2', 'step3', 'step4'];
 const STAGE_MAP = { input: 0, detection: 1, decision: 2, compression: 3, complete: 3 };
 
@@ -101,7 +101,7 @@ function setProgress(pct) {
     percentageText.textContent = `${Math.round(pct)}%`;
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Abort â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Abort ──────────────────────────────────────────────
 let currentRequestId = null;
 let isPaused = false;
 
@@ -152,7 +152,7 @@ confirmAbort.addEventListener('click', async (e) => {
     window.location.href = 'index.html';
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ SSE Event Parser â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── SSE Event Parser ───────────────────────────────────
 /**
  * Robust SSE line parser that handles chunked data correctly.
  * Accumulates lines and dispatches events when a blank line is found,
@@ -177,7 +177,7 @@ function parseSSEStream(text, pendingEvent, callback) {
     return pendingEvent;
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€ Main Processing Flow â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────── Main Processing Flow ──────────────────────────────
 (async function startProcessing() {
     try {
         // 1. Get the current request ID
