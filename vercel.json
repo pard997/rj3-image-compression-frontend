@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "${PINGGY_URL}/api/$1"
+      "destination": "https://rj3backendapi.a.pinggy.link"
     }
   ],
   "headers": [
