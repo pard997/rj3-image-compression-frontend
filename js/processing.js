@@ -1,4 +1,4 @@
-﻿/**
+/**
  * processing.js — Single-image processing page logic.
  *
  * Flow:
@@ -8,7 +8,7 @@
  *  4. On complete: store result in batch_queue → redirect to results.html
  */
 
-const API_BASE = '';
+const API_BASE = 'https://rj3backendapi.a.pinggy.link';
 
 // ──────── Session & Request ID ────────────────────────────────
 function getSessionId() {

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * processing-batch.js — Batch processing page logic.
  *
  * Flow:
@@ -9,7 +9,7 @@
  *  5. "Abort Batch" sends abort for current request_id, clears remaining queue
  */
 
-const API_BASE = '';
+const API_BASE = 'https://rj3backendapi.a.pinggy.link';
 
 // ──────── Session ID ──────────────────────────────────────────
 function getSessionId() {

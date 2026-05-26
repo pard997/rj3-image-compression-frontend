@@ -1,4 +1,4 @@
-﻿/**
+/**
  * results.js — Results page logic for the Adaptive ROI Compressor.
  *
  * Session-Isolated Multi-Image View:
@@ -10,7 +10,7 @@
  *  - Edit Mask button passes selected image data to edit-mask.html
  */
 
-const API_BASE = '';
+const API_BASE = 'https://rj3backendapi.a.pinggy.link';
 
 // ──────── Session ID ──────────────────────────────────────────
 function getSessionId() {

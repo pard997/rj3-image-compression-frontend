@@ -1,4 +1,4 @@
-﻿/**
+/**
  * edit-mask.js — Pixel-perfect masking tool for manual ROI/RONI editing.
  *
  * Architecture:
@@ -14,7 +14,7 @@
  *   - Apply & Reprocess flow: serialize mask, store in IDB, redirect to processing.html
  */
 
-const API_BASE = '';
+const API_BASE = 'https://rj3backendapi.a.pinggy.link';
 
 // ──────── Session ID ──────────────────────────────────────────
 function getSessionId() {

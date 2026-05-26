@@ -1,11 +1,11 @@
-﻿/**
+/**
  * dashboard.js — Live server dashboard polling & rendering.
  *
  * Polls GET /api/v1/dashboard every 2 seconds.
  * Renders: system status, semaphore slot grid, active jobs, and statistics.
  */
 
-const API_BASE = '';
+const API_BASE = 'https://rj3backendapi.a.pinggy.link';
 
 // ──────── DOM Refs ────────────────────────────────────────────
 const sysAlgorithm = document.getElementById('sysAlgorithm');

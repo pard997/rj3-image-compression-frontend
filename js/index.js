@@ -1,4 +1,4 @@
-﻿/**
+/**
  * index.js — Front-page logic for the Adaptive ROI Compressor.
  * 
  * Handles:
@@ -10,7 +10,7 @@
  *  - Session ID management for user isolation
  */
 
-const API_BASE = '';
+const API_BASE = 'https://rj3backendapi.a.pinggy.link';
 
 // ──────── Session ID ──────────────────────────────────────────
 function getSessionId() {
