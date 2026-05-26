@@ -1,4 +1,4 @@
-/**
+﻿/**
  * dashboard.js — Live server dashboard polling & rendering.
  *
  * Polls GET /api/v1/dashboard every 2 seconds.
@@ -54,7 +54,7 @@ function renderDashboard(data) {
     for (let i = 0; i < total; i++) {
         const slot = document.createElement('div');
         slot.className = 'slot ' + (i < active ? 'active' : 'free');
-        slot.textContent = i < active ? 'â—' : 'â—‹';
+        slot.textContent = (i + 1);
         slotGrid.appendChild(slot);
     }
 
@@ -77,7 +77,7 @@ function renderDashboard(data) {
             </tr></thead><tbody>`;
 
         for (const job of jobs) {
-            const reqShort = (job.request_id || '').substring(0, 8) + 'â€¦';
+            const reqShort = (job.request_id || '').substring(0, 8) + '...';
             const filename = job.filename || '—';
             const stage = job.stage || 'unknown';
             const elapsed = job.elapsed_ms ? (job.elapsed_ms / 1000).toFixed(1) + 's' : '—';

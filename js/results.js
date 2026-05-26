@@ -1,4 +1,4 @@
-/**
+﻿/**
  * results.js — Results page logic for the Adaptive ROI Compressor.
  *
  * Session-Isolated Multi-Image View:

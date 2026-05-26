@@ -1,4 +1,4 @@
-/**
+﻿/**
  * index.js — Front-page logic for the Adaptive ROI Compressor.
  * 
  * Handles:
@@ -238,7 +238,7 @@ bgSlider.addEventListener('input', () => bgValue.textContent = bgSlider.value + 
 startBtn.addEventListener('click', async () => {
     if (startBtn.classList.contains('btn-disabled') || fileQueue.length === 0) return;
     startBtn.classList.add('btn-disabled');
-    startBtn.textContent = 'Preparingâ€¦';
+    startBtn.textContent = 'Preparing...';
 
     try {
         // Gather settings

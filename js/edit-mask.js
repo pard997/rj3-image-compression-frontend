@@ -1,4 +1,4 @@
-/**
+﻿/**
  * edit-mask.js — Pixel-perfect masking tool for manual ROI/RONI editing.
  *
  * Architecture:
@@ -524,7 +524,7 @@ function createROIItem(label, confidence, areaPercent, isROI) {
         </div>
         <div style="flex:1;">
             <div class="font-bold text-sm">${label.toUpperCase()}</div>
-            <div class="text-xs" style="color:${typeColor};">${confStr}${areaStr ? (confStr ? ' Â· ' : '') + areaStr + ' area' : ''}</div>
+            <div class="text-xs" style="color:${typeColor};">${confStr}${areaStr ? (confStr ? ' • ' : '') + areaStr + ' area' : ''}</div>
         </div>
     `;
 
@@ -587,7 +587,7 @@ async function setQualityDefaults() {
 
 // ──────── Apply & Reprocess ──────────────────────────────────
 applyBtn.addEventListener('click', async () => {
-    applyBtn.textContent = 'Preparingâ€¦';
+    applyBtn.textContent = 'Preparing...';
     applyBtn.disabled = true;
 
     try {
