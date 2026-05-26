@@ -73,11 +73,13 @@ const confirmAbort = document.getElementById('confirmAbort');
 const CIRCUMFERENCE = 2 * Math.PI * 85;
 
 // ──────── Timer ──────────────────────────────────────────────
+let timerElapsed = 0;
 let timerStart = Date.now();
 let timerInterval = setInterval(() => {
-    const elapsed = Math.floor((Date.now() - timerStart) / 1000);
-    const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
-    const secs = String(elapsed % 60).padStart(2, '0');
+    if (isPaused) return;
+    timerElapsed++;
+    const mins = String(Math.floor(timerElapsed / 60)).padStart(2, '0');
+    const secs = String(timerElapsed % 60).padStart(2, '0');
     timerDisplay.textContent = `${mins}:${secs}`;
 }, 1000);
 
@@ -244,6 +246,9 @@ function parseSSEStream(text, pendingEvent, callback) {
         const pendingEvent = { type: '', data: '' };
 
         while (true) {
+            while (isPaused) {
+                await new Promise(resolve => setTimeout(resolve, 200));
+            }
             const { done, value } = await reader.read();
             if (done) break;
 

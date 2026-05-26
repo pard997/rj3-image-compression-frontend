@@ -330,6 +330,9 @@ function processImageSSE(formData, requestId) {
             let eventData = '';
 
             while (true) {
+                while (isPaused) {
+                    await new Promise(resolve => setTimeout(resolve, 200));
+                }
                 const { done, value } = await reader.read();
                 if (done) break;
 

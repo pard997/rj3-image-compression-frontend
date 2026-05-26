@@ -1,4 +1,4 @@
-﻿/**
+/**
  * index.js — Front-page logic for the Adaptive ROI Compressor.
  * 
  * Handles:
@@ -234,6 +234,37 @@ manualToggle.addEventListener('change', () => {
 fgSlider.addEventListener('input', () => fgValue.textContent = fgSlider.value + '%');
 bgSlider.addEventListener('input', () => bgValue.textContent = bgSlider.value + '%');
 
+// ──────── Helper: Fix EXIF Orientation for Mobile Uploads ────────
+async function fixExifOrientation(file) {
+    if (!file.type.match(/image\/(jpeg|jpg|heic|heif)/i)) return file;
+    try {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = url;
+        });
+        URL.revokeObjectURL(url);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        
+        return new Promise(resolve => {
+            canvas.toBlob(blob => {
+                if (blob) resolve(new File([blob], file.name, { type: 'image/jpeg' }));
+                else resolve(file);
+            }, 'image/jpeg', 0.98);
+        });
+    } catch (e) {
+        console.warn('EXIF fix failed:', e);
+        return file;
+    }
+}
+
 // ──────── Start Compression ──────────────────────────────────
 startBtn.addEventListener('click', async () => {
     if (startBtn.classList.contains('btn-disabled') || fileQueue.length === 0) return;
@@ -266,7 +297,8 @@ startBtn.addEventListener('click', async () => {
 
         // Store each file as an ArrayBuffer with a request_id
         for (let i = 0; i < fileQueue.length; i++) {
-            const file = fileQueue[i];
+            let file = fileQueue[i];
+            file = await fixExifOrientation(file);
             const requestId = crypto.randomUUID();
             const arrayBuf = await file.arrayBuffer();
 
