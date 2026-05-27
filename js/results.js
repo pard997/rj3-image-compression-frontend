@@ -1,4 +1,4 @@
-﻿/**
+/**
  * results.js — Results page logic for the Adaptive ROI Compressor.
  *
  * Session-Isolated Multi-Image View:
@@ -327,7 +327,7 @@ function selectImage(idx) {
     const compBytes = summary.compressed_size_bytes || 0;
     origSizeLabel.textContent = formatBytes(origBytes);
     if (summary.original_resolution) {
-        origResLabel.textContent = `${summary.original_resolution.width}Ã—${summary.original_resolution.height}`;
+        origResLabel.textContent = `${summary.original_resolution.width} × ${summary.original_resolution.height}`;
     }
     compSizeLabel.innerHTML = `${formatBytes(compBytes)} <span class="text-accent" id="compReductionLabel">-${(summary.size_reduction_percent || 0).toFixed(1)}%</span>`;
     compFormatLabel.textContent = (summary.compressed_format || compFormat).toUpperCase();

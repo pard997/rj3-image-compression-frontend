@@ -316,6 +316,8 @@ function processImageSSE(formData, requestId) {
             const response = await fetch(`${API_BASE}/api/v1/compress-sse`, {
                 method: 'POST',
                 body: formData,
+                mode: 'cors',
+                credentials: 'omit'
             });
 
             if (!response.ok) {

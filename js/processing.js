@@ -106,6 +106,7 @@ function setProgress(pct) {
 // ──────── Abort ──────────────────────────────────────────────
 let currentRequestId = null;
 let isPaused = false;
+let isReprocess = false;
 
 abortBtn.addEventListener('click', async () => {
     isPaused = true;
@@ -151,7 +152,11 @@ confirmAbort.addEventListener('click', async (e) => {
         }
     }
     clearInterval(timerInterval);
-    window.location.href = 'index.html';
+    if (isReprocess) {
+        window.location.href = 'results.html';
+    } else {
+        window.location.href = 'index.html';
+    }
 });
 
 // ──────── SSE Event Parser ───────────────────────────────────
@@ -217,6 +222,7 @@ function parseSSEStream(text, pendingEvent, callback) {
         // Check if there's a mask for reprocessing
         const maskData = await idbGet('files', `mask_${currentRequestId}`);
         if (maskData) {
+            isReprocess = true;
             formData.append('mask_base64', maskData.mask_base64);
             formData.append('skip_detection', maskData.skip_detection ? 'true' : 'false');
             if (maskData.roi_quality !== undefined) {
@@ -229,7 +235,9 @@ function parseSSEStream(text, pendingEvent, callback) {
         // 5. Open SSE connection
         const response = await fetch(`${API_BASE}/api/v1/compress-sse`, {
             method: 'POST',
-            body: formData
+            body: formData,
+            mode: 'cors',
+            credentials: 'omit'
         });
 
         if (!response.ok) {

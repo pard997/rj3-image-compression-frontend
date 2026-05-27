@@ -441,6 +441,39 @@ footer {
         flex: 1 !important;
         width: auto !important;
     }
+
+    /* Process Screen Mobile Responsiveness */
+    .steps-container {
+        gap: 0.25rem !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        justify-content: flex-start !important;
+        padding-bottom: 10px;
+    }
+
+    .step {
+        width: auto !important;
+        min-width: 75px !important;
+    }
+
+    /* Results Header Wrap */
+    .results-container .flex-between {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .zoom-control {
+        height: 32px !important;
+    }
+    
+    .zoom-btn img {
+        width: 14px !important;
+    }
+
+    .roi-toggle-container {
+        height: 32px !important;
+        padding: 4px 8px 4px 4px !important;
+    }
 }
 
 @media (max-width: 768px) {

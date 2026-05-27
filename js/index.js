@@ -334,7 +334,7 @@ startBtn.addEventListener('click', async () => {
         }
     } catch (err) {
         console.error('Failed to prepare files:', err);
-        alert('Failed to prepare files for compression. Please try again.');
+        alert(`Failed to prepare files for compression: ${err.message || err.toString()}\nPlease try again.`);
         startBtn.classList.remove('btn-disabled');
         startBtn.innerHTML = `
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
