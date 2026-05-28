@@ -1,4 +1,4 @@
-﻿/**
+/**
  * edit-mask.js — Pixel-perfect masking tool for manual ROI/RONI editing.
  *
  * Architecture:
@@ -17,10 +17,22 @@
 const API_BASE = 'https://rj3backendapi.a.pinggy.link';
 
 // ──────── Session ID ──────────────────────────────────────────
+function generateUUID() {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+        try {
+            return crypto.randomUUID();
+        } catch (e) {}
+    }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+    });
+}
+
 function getSessionId() {
     let sid = sessionStorage.getItem('roi_session_id');
     if (!sid) {
-        sid = crypto.randomUUID();
+        sid = generateUUID();
         sessionStorage.setItem('roi_session_id', sid);
     }
     return sid;
@@ -657,7 +669,7 @@ applyBtn.addEventListener('click', async () => {
             const entry = batch.results.find(r => r.request_id === reuseRequestId);
             if (entry) {
                 entry.status = 'queued';
-                entry.result_data = null; // clear old result so it gets replaced
+                // Don't clear old result so we can revert if aborted
             }
             await idbPut('batch_queue', SESSION_ID, batch);
         }

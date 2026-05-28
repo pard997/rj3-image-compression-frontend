@@ -13,10 +13,22 @@
 const API_BASE = 'https://rj3backendapi.a.pinggy.link';
 
 // ──────── Session ID ──────────────────────────────────────────
+function generateUUID() {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+        try {
+            return crypto.randomUUID();
+        } catch (e) {}
+    }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+    });
+}
+
 function getSessionId() {
     let sid = sessionStorage.getItem('roi_session_id');
     if (!sid) {
-        sid = crypto.randomUUID();
+        sid = generateUUID();
         sessionStorage.setItem('roi_session_id', sid);
     }
     return sid;
@@ -299,7 +311,7 @@ startBtn.addEventListener('click', async () => {
         for (let i = 0; i < fileQueue.length; i++) {
             let file = fileQueue[i];
             file = await fixExifOrientation(file);
-            const requestId = crypto.randomUUID();
+            const requestId = generateUUID();
             const arrayBuf = await file.arrayBuffer();
 
             // Store file data
