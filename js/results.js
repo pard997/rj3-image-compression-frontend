@@ -211,8 +211,9 @@ function renderSidebar() {
             const s = entry.result_data.summary;
             const compressedKB = (s.compressed_size_bytes / 1024).toFixed(1);
             sizeInfo = `${compressedKB} KB`;
-            const rd = s.size_reduction_percent;
-            reductionBadge = `<span class="text-xs text-accent">-${rd.toFixed(1)}%</span>`;
+            const rd = s.size_reduction_percent || 0;
+            const sign = rd < 0 ? '+' : '-';
+            reductionBadge = `<span class="text-xs text-accent">${sign}${Math.abs(rd).toFixed(1)}%</span>`;
         }
 
         // Status badge
@@ -341,15 +342,23 @@ function selectImage(idx) {
     if (summary.original_resolution) {
         origResLabel.textContent = `${summary.original_resolution.width} × ${summary.original_resolution.height}`;
     }
-    compSizeLabel.innerHTML = `${formatBytes(compBytes)} <span class="text-accent" id="compReductionLabel">-${(summary.size_reduction_percent || 0).toFixed(1)}%</span>`;
+    const rd = summary.size_reduction_percent || 0;
+    const rdSign = rd < 0 ? '+' : '-';
+    compSizeLabel.innerHTML = `${formatBytes(compBytes)} <span class="text-accent" id="compReductionLabel">${rdSign}${Math.abs(rd).toFixed(1)}%</span>`;
     compFormatLabel.textContent = (summary.compressed_format || compFormat).toUpperCase();
 
     // Timing metrics
-    metricInput.textContent = `${(summary.time_input || 0).toFixed(0)}ms`;
-    metricDetect.textContent = `${(summary.time_detect || 0).toFixed(0)}ms`;
-    metricDecide.textContent = `${Math.max(1, (summary.time_decide || 0)).toFixed(0)}ms`;
-    metricCompress.textContent = `${(summary.time_compress || 0).toFixed(0)}ms`;
-    metricTotal.textContent = `${(summary.total_time_ms || 0).toFixed(0)}ms`;
+    const tInput = summary.time_input || 0;
+    const tDetect = summary.time_detect || 0;
+    const tDecide = Math.max(1, summary.time_decide || 0);
+    const tCompress = summary.time_compress || 0;
+    const totalCalc = tInput + tDetect + tDecide + tCompress;
+
+    metricInput.textContent = `${tInput.toFixed(0)}ms`;
+    metricDetect.textContent = `${tDetect.toFixed(0)}ms`;
+    metricDecide.textContent = `${tDecide.toFixed(0)}ms`;
+    metricCompress.textContent = `${tCompress.toFixed(0)}ms`;
+    metricTotal.textContent = `${totalCalc.toFixed(0)}ms`;
 
     // Enable edit mask button
     editMaskBtn.classList.remove('btn-disabled');
